@@ -970,6 +970,23 @@ function mTesto(){
 $("#mCopia").onclick=()=>copia(mTesto());
 $("#mPrev").onclick=()=>mSposta(-1);$("#mNext").onclick=()=>mSposta(1);
 
+/* ---- Sito sempre aggiornato: telefoni e schede riaperte tengono a lungo la copia vecchia della pagina.
+   A ogni apertura (e quando si torna sulla scheda) si chiede al server la data dell'ultima versione:
+   se è più nuova di quella caricata, la pagina si ricarica da sola. Una volta sola per versione. ---- */
+let ultimoControllo=0;
+async function controllaVersione(){
+  if(Date.now()-ultimoControllo<3e5)return;ultimoControllo=Date.now();
+  try{
+    const r=await fetch(location.pathname,{method:"HEAD",cache:"no-store"}),lm=r.ok&&r.headers.get("last-modified");
+    if(!lm)return;
+    const server=Date.parse(lm),mia=Date.parse(document.lastModified);
+    if(server>mia+2000&&sessionStorage.getItem("ricaricata")!==lm){sessionStorage.setItem("ricaricata",lm);location.reload()}
+  }catch(e){}
+}
+controllaVersione();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)controllaVersione()});
+addEventListener("pageshow",e=>{if(e.persisted){ultimoControllo=0;controllaVersione()}});
+
 let siciliaAvviata=false;
 async function avviaSicilia(){
   siciliaAvviata=true;
