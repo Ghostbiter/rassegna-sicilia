@@ -3,7 +3,7 @@
 
 Raccoglie le notizie dal mondo della stampa italiana ed estera e per ogni giornata misura:
 - quanto spazio prende ogni area geopolitica e ogni tema (anche stampa italiana contro estera);
-- quali storie sono riprese da più testate, e come le titola ciascuna;
+- quali storie sono riprese da più testate, e come le titola ciascuna (con tutti gli articoli della giornata);
 - quali parole salgono, restano al centro o escono dall'agenda rispetto ai giorni prima.
 Salva docs/data/mondo/AAAA-MM-GG.json, index.json (le edizioni) e serie.json (le tendenze).
 Solo libreria standard.
@@ -436,26 +436,21 @@ def main():
         for a in g: testate.setdefault(chiave_testata(a["fonte"]), a)
         area = primo(Counter(a["area"] for a in g if a["area"]), testa["area"])
         tema = primo(Counter(a["tema"] for a in g if a["tema"]), testa["tema"])
-        # una voce per testata (al massimo 12), tenendo sempre la prima italiana e la prima estera:
-        # il sito mostra a ciascuna colonna il titolo della propria stampa
+        # "testate": una voce per testata (il sito mostra a ciascuna colonna il titolo della propria
+        # stampa); "altri": gli altri pezzi delle stesse testate sulla stessa storia. Insieme sono
+        # tutti gli articoli del gruppo: il sito li elenca per intero in «Tutti gli articoli».
         lst = list(testate.values())
-        prime = [next((a for a in lst if a["stampa"] == st), None) for st in ("it", "estero")]
-        voci = sorted({id(a): a for a in lst[:12] + [a for a in prime if a]}.values(), key=lst.index)
+        scelti = {id(a) for a in lst}
+        voce = lambda a: {"fonte": a["fonte"], "titolo": a["titolo"], "link": a["link"], "stampa": a["stampa"],
+                          "data": a["data"]}
         storie.append({"titolo": testa["titolo"], "link": testa["link"], "fonte": testa["fonte"],
                        "stampa": testa["stampa"], "area": area, "tema": tema,
                        "data": max(a["data"] for a in g), "n": len(testate),
                        "it": sum(1 for a in lst if a["stampa"] == "it"),
-                       "testate": [{"fonte": a["fonte"], "titolo": a["titolo"], "link": a["link"], "stampa": a["stampa"]}
-                                   for a in voci]})
+                       "testate": [voce(a) for a in lst],
+                       "altri": [voce(a) for a in g if id(a) not in scelti]})
     storie.sort(key=lambda s: (s["n"], s["data"]), reverse=True)   # più testate prima, poi la più recente
-    tenute, scelte = [], set()
-    def tieni(lst):
-        for s in lst:
-            if id(s) not in scelte: scelte.add(id(s)); tenute.append(s)
-    tieni(storie[:80])
-    for k in AREE: tieni([s for s in storie if s["area"] == k][:10])
-    for k in TEMI: tieni([s for s in storie if s["tema"] == k][:6])
-    tenute.sort(key=lambda s: -s["n"])
+    tenute = storie          # tutte: nessun articolo della giornata resta fuori dall'edizione
 
     # parole: confronto con le edizioni precedenti
     os.makedirs(DIR, exist_ok=True)
