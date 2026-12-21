@@ -213,6 +213,21 @@ body.vmondo header{background:linear-gradient(135deg,#16284a,#2a5fa8)}
 .m-fonti{font-size:12.5px;color:var(--muted);columns:2;column-gap:18px}
 .m-fonti div{display:flex;justify-content:space-between;gap:8px;break-inside:avoid;padding:1px 0}
 .m-fonti .ko{color:var(--accent)}
+.m-vedi{border:none;background:none;padding:2px 0;font-size:12.5px;color:var(--muted);text-decoration:underline;border-radius:0}
+#cTutti{margin-top:16px;scroll-margin-top:12px}
+.m-filtri{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.m-filtri input{flex:1 1 220px;min-width:0}
+.m-filtri select{flex:0 1 auto;min-width:0;max-width:100%}
+.m-conta{font-size:12.5px;color:var(--muted);margin:6px 0 2px}
+.m-elenco{list-style:none;margin:0;padding:0}
+.m-elenco>li{padding:10px 0;border-top:1px solid var(--line)}
+.m-elenco a{text-decoration:none;font-weight:600;line-height:1.35}
+.m-elenco a:hover{text-decoration:underline}
+.m-elenco ul{list-style:none;margin:6px 0 0;padding:0 0 0 12px;border-left:2px solid var(--line);font-size:13px}
+.m-elenco ul li{margin:5px 0}
+.m-elenco ul a{font-weight:400}
+.m-elenco ul span{color:var(--muted);font-size:12px}
+.m-piu{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px 0 4px;border-top:1px solid var(--line)}
 .m-tab summary{cursor:pointer;font-size:12.5px;color:var(--muted);margin-top:10px}
 .m-tab .scorri{overflow-x:auto}
 .m-tab table{border-collapse:collapse;font-size:12px;margin-top:8px;font-variant-numeric:tabular-nums}
@@ -236,6 +251,8 @@ body.vmondo header{background:linear-gradient(135deg,#16284a,#2a5fa8)}
   .m-riga .m-spark{display:none}
   .m-db{grid-template-columns:104px minmax(0,1fr) 70px}
   .m-fonti{columns:1}
+  .m-filtri select{flex:1 1 46%}
+  .m-filtri input{flex-basis:100%;font-size:16px}
 }
 @media print{.bar,#top,.acts,.hbtns,header .sub,footer{display:none}header{background:none;color:#000;padding:0;border-bottom:2px solid #000}h1{color:#000}.card{break-inside:avoid;box-shadow:none;border:none;border-bottom:1px solid #ccc}.img{display:none}.grid{grid-template-columns:1fr 1fr;gap:6px}}
 </style>
@@ -330,6 +347,7 @@ body.vmondo header{background:linear-gradient(135deg,#16284a,#2a5fa8)}
     <div class="m-nav">
       <button id="mPrev" title="Edizione precedente">◀</button>
       <button id="mNext" title="Edizione successiva">▶</button>
+      <button id="mVai" title="Vai all'elenco completo degli articoli della giornata">📰 Tutti gli articoli</button>
       <button id="mCopia" title="Copia la sintesi della giornata come testo">📋 Copia sintesi</button>
     </div>
   </div>
@@ -362,7 +380,7 @@ body.vmondo header{background:linear-gradient(135deg,#16284a,#2a5fa8)}
   <h4>Come sono organizzate</h4>
   <p>Ogni notizia viene assegnata a una provincia e a un argomento in base alle parole del titolo. Quando più testate danno la stessa notizia, la rassegna mostra quella della testata maggiore e sotto elenca le altre in "Anche su".</p>
   <h4>🌍 Internazionale</h4>
-  <p>Il pulsante <i>🌍 Internazionale</i> in alto apre lo scenario dal mondo: una edizione al giorno, preparata al mattino con le notizie delle 24 ore precedenti da una ventina di testate italiane ed estere. Mostra quanto spazio prende ogni area e ogni tema, le storie riprese da più testate (e come le titola ciascuna), le parole in ascesa, quelle stabili al centro e quelle in uscita rispetto ai giorni prima, e il confronto fra stampa italiana ed estera.</p>
+  <p>Il pulsante <i>🌍 Internazionale</i> in alto apre lo scenario dal mondo: una edizione al giorno, preparata al mattino con le notizie delle 24 ore precedenti da una ventina di testate italiane ed estere. Mostra quanto spazio prende ogni area e ogni tema, le storie riprese da più testate (e come le titola ciascuna), le parole in ascesa, quelle stabili al centro e quelle in uscita rispetto ai giorni prima, e il confronto fra stampa italiana ed estera. In fondo, <i>Tutti gli articoli</i> elenca per intero quello che è stato raccolto per la giornata: si può cercare una parola o una testata e filtrare per area, tema e stampa (ci si arriva anche dal pulsante <i>📰 Tutti gli articoli</i> in alto).</p>
   <h4>Ultime raccolte</h4>
   <p>La rassegna si aggiorna da due parti: <b>GitHub</b>, che lavora sempre anche a computer spento, e il <b>Mac</b> di Marcello quando è acceso.</p>
   <div id="battito" style="font-size:13px"></div>
@@ -859,7 +877,7 @@ function mRender(){
       <div class="m-colonne"><div><h4>Stampa italiana</h4><ol class="m-storie">${aperture(e,"it").slice(0,8).map(storia("it")).join("")}</ol></div>
       <div><h4>Stampa estera</h4><ol class="m-storie">${aperture(e,"estero").slice(0,8).map(storia("estero")).join("")}</ol></div></div></div>
     <div class="m-card" id="cAree"><h3>Area per area</h3><p class="m-sot">Le storie principali di ogni scacchiere</p><div class="m-aree">
-      ${aree.filter(([k])=>e.storie.some(s=>s.area===k)).map(([k,v])=>`<div class="m-area"><h4>${esc(k)}<span>${pct(v)}</span></h4><ul>${e.storie.filter(s=>s.area===k).slice(0,5).map(s=>`<li><a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.titolo)}</a><div class="m-sm">${esc(s.fonte)}${s.n>1?" · "+s.n+" testate":""}</div></li>`).join("")}</ul></div>`).join("")}
+      ${aree.filter(([k])=>e.storie.some(s=>s.area===k)).map(([k,v])=>`<div class="m-area"><h4>${esc(k)}<span>${pct(v)}</span></h4><ul>${e.storie.filter(s=>s.area===k).slice(0,5).map(s=>`<li><a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.titolo)}</a><div class="m-sm">${esc(s.fonte)}${s.n>1?" · "+s.n+" testate":""}</div></li>`).join("")}</ul><button class="m-vedi" data-area="${esc(k)}">Tutti gli articoli su ${esc(k)} →</button></div>`).join("")}
     </div></div>
   </div><div class="m-col">
     <div class="m-card m-parole" id="cParole"><h3>Parole della fase</h3>
@@ -880,9 +898,64 @@ function mRender(){
         // tot manca nelle prime edizioni: allora zero articoli vuol dire "non raggiunta"
         const stato=c?c:tot===undefined||tot===null?"non raggiunta":tot?"nessuno nelle 24 ore":"feed vuoto";
         return`<div${c?"":' class="ko"'}><span>${esc(n)}</span><span>${stato}</span></div>`}).join("")}</div></div>
-  </div></div>`;
+  </div></div>
+  <div class="m-card" id="cTutti"><h3>Tutti gli articoli</h3><p class="m-sot">Ogni articolo raccolto per questa edizione: le storie riprese da più testate stanno insieme, ciascuna con il suo titolo</p>
+    <div class="m-filtri">
+      <input id="mQ" type="search" placeholder="Cerca nei titoli o per testata…" aria-label="Cerca fra gli articoli" value="${esc(MF.q)}">
+      <select id="mFArea" aria-label="Area">${opz([["","Tutte le aree"],...Object.keys(e.aree).map(k=>[k,k]),["-","Senza un'area"]],MF.area)}</select>
+      <select id="mFTema" aria-label="Tema">${opz([["","Tutti i temi"],...Object.keys(e.temi).map(k=>[k,k]),["-","Senza un tema"]],MF.tema)}</select>
+      <select id="mFStampa" aria-label="Stampa">${opz([["","Tutta la stampa"],["it","Stampa italiana"],["estero","Stampa estera"]],MF.stampa)}</select>
+      <select id="mFOrd" aria-label="Ordine">${opz([["riprese","Più riprese"],["recenti","Più recenti"]],MF.ord)}</select>
+    </div>
+    <div id="mElenco"></div></div>`;
   $("#mCorpo").innerHTML=h;
+  // un articolo per riga, con l'area e il tema della sua storia
+  M.art=e.storie.flatMap((s,n)=>[...s.testate,...(s.altri||[])].map(a=>({...a,s:n,area:s.area,tema:s.tema,quando:s.data,cerca:piatto(a.titolo+" "+a.fonte)})));
+  MF.n=PASSO;mLista();
 }
+/* ---- Tutti gli articoli dell'edizione: ricerca, filtri, e si allunga a richiesta ---- */
+const PASSO=40;
+let MF={q:"",area:"",tema:"",stampa:"",ord:"riprese",n:PASSO};
+const piatto=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const opz=(l,v)=>l.map(([k,t])=>`<option value="${esc(k)}"${k===v?" selected":""}>${esc(t)}</option>`).join("");
+const mQuando=d=>d?`${d.slice(8,10)}/${d.slice(5,7)} ${d.slice(11,16)}`:"";
+function mLista(){
+  const e=M.e,box=$("#mElenco");if(!e||!box)return;
+  const q=piatto(MF.q).split(/\s+/).filter(Boolean),ok=(v,f)=>!f||(f==="-"?!v:v===f);
+  const art=M.art.filter(a=>ok(a.area,MF.area)&&ok(a.tema,MF.tema)&&(!MF.stampa||a.stampa===MF.stampa)&&q.every(w=>a.cerca.includes(w)));
+  const per=new Map();for(const a of art)per.has(a.s)?per.get(a.s).push(a):per.set(a.s,[a]);
+  const gruppi=[...per.values()];                           // l'ordine delle storie è già "prima le più riprese"
+  if(MF.ord==="recenti")gruppi.sort((a,b)=>b[0].quando.localeCompare(a[0].quando));
+  let visti=0,righe="";
+  for(const g of gruppi){
+    if(visti>=MF.n)break;visti+=g.length;
+    const [t,...altri]=g;
+    righe+=`<li><a href="${esc(t.link)}" target="_blank" rel="noopener">${esc(t.titolo)}</a>
+      <div class="m-sm">${esc([t.fonte,mQuando(t.data||t.quando),t.area,t.tema].filter(Boolean).join(" · "))}</div>
+      ${altri.length?`<ul>${altri.map(a=>`<li><b>${esc(a.fonte)}</b> — <a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.titolo)}</a>${a.data?` <span>${mQuando(a.data)}</span>`:""}</li>`).join("")}</ul>`:""}</li>`;
+  }
+  const filtrato=art.length<M.art.length,N=n=>n.toLocaleString("it-IT"),resto=art.length-visti;
+  let conta=filtrato?`${N(art.length)} ${art.length===1?"articolo":"articoli"} su ${N(M.art.length)}`:`${N(art.length)} articoli in ${N(gruppi.length)} storie`;
+  if(M.art.length<e.articoli)conta+=` · di questa edizione sono rimasti in archivio ${N(M.art.length)} articoli dei ${N(e.articoli)} analizzati: l'elenco completo c'è dalle edizioni più recenti`;
+  box.innerHTML=`<p class="m-conta" aria-live="polite">${conta}${filtrato?` · <button class="m-vedi" data-azzera>togli i filtri</button>`:""}</p>`+
+    (art.length?`<ul class="m-elenco">${righe}</ul>`:`<div class="m-vuoto"><b>Nessun articolo</b>Prova con un'altra parola o togli un filtro.</div>`)+
+    (resto>0?`<div class="m-piu"><button data-piu="${PASSO}">Mostra altri ${Math.min(PASSO,resto)}</button><button data-piu="tutti">Mostra tutti (ne restano ${N(resto)})</button></div>`:"");
+}
+const mVaiElenco=()=>$("#cTutti")?.scrollIntoView({behavior:"smooth",block:"start"});
+$("#mVai").onclick=mVaiElenco;
+$("#mCorpo").addEventListener("input",e=>{
+  const k={mQ:"q",mFArea:"area",mFTema:"tema",mFStampa:"stampa",mFOrd:"ord"}[e.target.id];
+  if(k){MF[k]=e.target.value;MF.n=PASSO;mLista()}
+});
+$("#mCorpo").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.piu){MF.n=b.dataset.piu==="tutti"?Infinity:MF.n+PASSO;mLista()}
+  else if("azzera" in b.dataset||b.dataset.area){
+    Object.assign(MF,{q:"",area:b.dataset.area||"",tema:"",stampa:"",n:PASSO});
+    $("#mQ").value="";$("#mFArea").value=MF.area;$("#mFTema").value=$("#mFStampa").value="";
+    mLista();if(b.dataset.area)mVaiElenco();
+  }
+});
 function mTesto(){
   const e=M.e;if(!e)return"";
   let t=`🌍 *SCENARIO INTERNAZIONALE* — ${fmtLungo(e.giorno)}\n(${e.articoli} articoli da ${e.testate} testate, ultime ${e.ore} ore)\n\n*L'agenda*\n`;
